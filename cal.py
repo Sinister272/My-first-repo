@@ -1,0 +1,293 @@
+from PySide6.QtWidgets import (QWidget, QApplication, QLabel, QVBoxLayout, QLineEdit,
+                               QHBoxLayout, QPushButton, 
+                               QFormLayout, QMessageBox,
+                               QGraphicsView, QGraphicsScene, QGraphicsPixmapItem,
+                               QTableWidget, QTableWidgetItem)
+from PySide6.QtGui import QPixmap, QFont
+import random
+import os
+import time
+from PySide6.QtCore import Qt, QSize, QTimer
+import pandas
+
+app = QApplication()
+
+class wow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Boosters Share")
+        self.setFixedSize(500,800)
+        self.setWindowIcon(QPixmap('midnight.png'))
+        self.setStyleSheet(""" 
+                           QWidget{background: black; Color: White}
+                           QLineEdit {background: #014509 ;border-radius: 10px}
+                           QTableWidget {background: rgba(255, 255, 255, 0.423)}
+                           QHeaderView::Section {background: black}
+        """)
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+        mlayout = QVBoxLayout()
+        form = QFormLayout()
+        layout0 = QHBoxLayout()
+        layout1 = QHBoxLayout()
+        self.input1 = QLineEdit()
+        self.input1.setFixedSize(200,20)
+        self.input2 = QLineEdit()
+        self.input2.setFixedSize(200,20)
+        self.input3 = QLineEdit()
+        self.input3.setFixedSize(200,20)
+        self.input4 = QLineEdit()
+        self.input4.setFixedSize(200,20)
+        self.input5 = QLineEdit()
+        self.input5.setFixedSize(200,20)
+        exit_button = QPushButton()
+        exit_button.setIcon(QPixmap('Cross.png'))
+        exit_button.setIconSize(QSize(30,30))
+        exit_button.setFixedSize(QSize(30,30))
+        minimize_button = QPushButton()
+        minimize_button.setIcon(QPixmap('minimize.png'))
+        minimize_button.setIconSize(QSize(30,30))
+        minimize_button.setFixedSize(QSize(30,30))
+        b1 = QPushButton('Calculate')
+        b1.setStyleSheet("background: blue; padding: 10px; border-radius: 15px")
+        self.result_label = QLabel('0')
+        self.result_label.setFont(QFont('Arial', 25))
+        self.result_percent = QLabel('%')
+        self.result_percent.setFont(QFont('Arial', 25))
+        self.clock_scene = QGraphicsScene()
+        self.clock_view = QGraphicsView(self.clock_scene)
+        self.clock_view.setFixedSize(90,90)
+        clock_circle = QGraphicsPixmapItem(QPixmap('Circle.jpg'))
+        clock_circle.setScale(0.25)
+        self.clock_hand = QGraphicsPixmapItem(QPixmap('Arrow.png'))
+        self.clock_hand.setTransformOriginPoint(self.clock_hand.boundingRect().width()/2, 0)
+        self.clock_hand.setScale(0.02)
+        self.clock_hand.setPos(-584,44)
+        
+        self.timer_clock = QTimer()
+        self.clock_view.setScene(self.clock_scene)
+        self.clock_scene.addItem(clock_circle)
+        self.clock_scene.addItem(self.clock_hand)
+
+        self.pic_label = QLabel()
+        self.pic_label.setFixedSize(500,500)
+        self.pic_label.setPixmap(QPixmap('9946a4119.jpg'))
+        
+        form.addRow("Total Price", self.input1)
+        form.addRow("How Much a $ Cost?", self.input2)
+        form.addRow("Amount Given To Boosters (T)", self.input3)
+        form.addRow("How Much Both Stake Holders Participated In Runs.", self.input4)
+        form.addRow("How Much The Absent Stake Holder Participated.", self.input5)
+        
+        # datas + table
+        self.table = QTableWidget(3,2)
+        self.table.setFixedSize(500,110)
+        self.table.setColumnWidth(0,240)
+        self.table.setColumnWidth(1,240)
+        self.table.setRowHeight(0,27)
+        self.table.setRowHeight(1,27)
+        self.table.setRowHeight(2,27)
+        number_header = QTableWidgetItem('Payment No.')
+        number_header.setTextAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.table.setVerticalHeaderLabels('...')
+        self.table.setHorizontalHeaderItem(0,number_header)
+        cut_header = QTableWidgetItem('Cut Amount ($)')
+        cut_header.setTextAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.table.setHorizontalHeaderItem(1,cut_header)
+        
+        datas = pandas.read_excel('New Payout.xlsx')
+        while len(datas) < 3:
+            datas.loc[len(datas), 'Number'] = float(0)
+            datas.loc[len(datas)-1, 'My Cut'] = float(0)
+            if len(datas) == 2:
+                datas.loc[len(datas), 'Number'] = 'Total'
+                datas.loc[len(datas)-1, 'My Cut'] = datas['My Cut'].sum()
+                break
+        datas.to_excel('New Payout.xlsx', index=False)
+        data = datas.tail(3)
+        c00 = data.iloc[0,0]
+        c01 = data.iloc[0,1]
+        c10 = data.iloc[1,0]
+        c11 = data.iloc[1,1]
+        c20 = data.iloc[2,0]
+        c21 = data.iloc[2,1]
+        self.table.setItem(0,0,QTableWidgetItem(str(c00)))
+        self.table.setItem(0,1,QTableWidgetItem(str(c01)))
+        self.table.setItem(1,0,QTableWidgetItem(str(c10)))
+        self.table.setItem(1,1,QTableWidgetItem(str(c11)))
+        self.table.setItem(2,0,QTableWidgetItem(str(c20)))
+        self.table.setItem(2,1,QTableWidgetItem(str(c21)))
+        
+        #end of both
+        
+        mlayout.addLayout(layout0)
+        layout0.addWidget(minimize_button, alignment=Qt.AlignmentFlag.AlignRight)
+        layout0.addWidget(exit_button)
+        mlayout.addLayout(form)
+        mlayout.addLayout(layout1)
+        layout1.addWidget(self.result_label)
+        layout1.addWidget(self.result_percent, alignment=Qt.AlignmentFlag.AlignRight)
+        layout1.addWidget(self.clock_view)
+        mlayout.addWidget(b1)
+        mlayout.addWidget(self.table)
+        mlayout.addWidget(self.pic_label)
+        self.setLayout(mlayout)
+        
+        self.error_box = QMessageBox()
+        self.error_box.addButton('Ok i understand', QMessageBox.ButtonRole.AcceptRole)
+        self.conf = self.error_box.addButton('i dont understand!!!', QMessageBox.ButtonRole.HelpRole)
+        self.conf.clicked.connect(self.confused)
+        self.error_box.setText('Only numbers are allowed')
+        self.error_box.setWindowTitle('Error!')
+        self.error_box.setWindowIcon(QPixmap('Cross.png'))
+        self.error_box.setDetailedText('Numbers = عدد, tabii i e')
+        
+        minimize_button.clicked.connect(self.Minimize)
+        exit_button.clicked.connect(self.Exit)
+        b1.clicked.connect(self.calculate)
+        b1.clicked.connect(self.rotate)
+        b1.clicked.connect(self.change_picture)
+        b1.pressed.connect(self.start_button_timer)
+        b1.released.connect(self.stop_button_timer)
+        self.timer2 = QTimer()
+        self.timer2.timeout.connect(self.start_excel)
+        self.timer_clock.timeout.connect(self.clock_rotate)
+        
+        self.calculation_error_box = QMessageBox()
+        self.calculation_error_box.addButton('ok i understand', QMessageBox.ButtonRole.AcceptRole)
+        self.calculation_error_box.setText('You need to calculate something first')
+        self.calculation_error_box.setWindowTitle('Error!')
+        self.calculation_error_box.setWindowIcon(QPixmap('Cross.png'))
+        self.calculation_error_box.setDetailedText('Without calculation nothing can be added to excel')
+        
+    def stop_button_timer(self):
+        self.timer2.stop()
+        
+    def start_button_timer(self):
+        self.timer2.start(3000)
+        
+    def confused(self):
+        os.startfile(r"C:\Users\Sinister\Desktop\ReadMe.docx")
+        time.sleep(7)
+        os.startfile(r"C:\Users\Sinister\Desktop\confused-pictures-uqm6qgmj2550uj5n.jpg")
+        
+    def change_picture(self):
+        pics = ['9946a4119.jpg', 'WoW-Midnight-Cinematic-preview.png', 
+                'wow-midnight-lorthemar-theron-cinematic-phone-wallpaper-hd-uhdpaper.com-703@5@h.jpg'
+                , 'wp8924264.jpg']
+        y = random.choice(pics)
+        self.pic_label.setPixmap(QPixmap(y))
+        
+    def Exit(self):
+        self.a = 3
+        self.result_label.setText('')
+        self.result_percent.setText('')
+        self.clock_view.setFixedSize(0,0)
+        self.timer = QTimer()
+        self.timer.timeout.connect(self.Exiting)
+        self.timer.start(1000)
+        
+    def Exiting(self):
+        if self.a == 0:
+            exit()
+        else:
+            self.result_label.setText(f"GoodLuck and HF..counting in {self.a}")
+            self.a -= 1
+
+    def Minimize(self):
+        win.showMinimized()
+        
+    def calculate(self):
+        try:
+            float(self.input1.text())
+            float(self.input2.text())
+            float(self.input3.text())
+            float(self.input4.text())
+            float(self.input5.text())
+        except:
+            self.error_box.exec()
+        else:
+            self.price = self.input1.text()
+            self.price = float(self.price)
+            dollar = self.input2.text()
+            dollar = float(dollar)
+            traded = self.input3.text()
+            traded = float(traded)
+            total_runs = self.input4.text()
+            total_runs = float(total_runs)
+            lower_runs = self.input5.text()
+            lower_runs = float(lower_runs)
+            a = self.price * 0.95
+            b = traded / dollar
+            if total_runs == 0:
+                self.result = (a - b)/2
+                self.result = (round((self.result), 3))
+                self.result_percent_in_cal = round((float(self.result)/float(self.price))*100)
+                self.result_label.setText(str(self.result))
+            else:
+                self.result = ((a-b)/total_runs)* lower_runs
+                self.result = str(round(self.result,3))
+                self.result_label.setText(self.result)
+                self.result_percent_in_cal = round((float(self.result)/float(self.price))*100)
+                
+    def rotate(self):
+        self.arrow_degree = 0
+        self.rotation = 360 * (float(self.result)/float(self.price)) 
+        self.timer_clock.start(50)
+        
+    def clock_rotate(self):
+        self.clock_hand.setRotation(self.arrow_degree)
+        if self.arrow_degree > self.rotation:
+            self.result_percent.setText(str(f"{self.result_percent_in_cal}%"))
+            self.timer_clock.stop()
+        else:
+            self.arrow_degree += 3
+            
+    def start_excel(self):
+        self.timer2.stop()
+        excel = pandas.read_excel('New Payout.xlsx')
+        new_row = len(excel)
+        for i in range(3):
+            if excel.loc[i, 'Number'] == float(0):
+                excel.loc[i, 'Number'] = i+1
+                excel.loc[i, 'My Cut'] = float(self.result)
+                excel.loc[2, 'Number'] = 'Total'
+                excel.loc[2, 'My Cut'] = (excel['My Cut'].sum()) - excel.loc[2,'My Cut']
+                excel.to_excel('New Payout.xlsx', index= False)
+                c00 = excel.iloc[0,0]
+                c01 = excel.iloc[0,1]
+                c10 = excel.iloc[1,0]
+                c11 = excel.iloc[1,1]
+                c20 = excel.iloc[2,0]
+                c21 = excel.iloc[2,1]
+                self.table.setItem(0,0,QTableWidgetItem(str(c00)))
+                self.table.setItem(0,1,QTableWidgetItem(str(c01)))
+                self.table.setItem(1,0,QTableWidgetItem(str(c10)))
+                self.table.setItem(1,1,QTableWidgetItem(str(c11)))
+                self.table.setItem(2,0,QTableWidgetItem(str(c20)))
+                self.table.setItem(2,1,QTableWidgetItem(str(c21)))
+                break
+        else:
+            excel.loc[new_row-1, 'Number'] = len(excel)
+            excel.loc[new_row-1, 'My Cut'] = self.result
+            total = excel['My Cut'].sum()
+            excel.loc[new_row, 'Number'] = 'Total'
+            excel.loc[new_row, 'My Cut'] = total
+            datas = excel.tail(3)
+            c00 = datas.iloc[0,0]
+            c01 = datas.iloc[0,1]
+            c10 = datas.iloc[1,0]
+            c11 = datas.iloc[1,1]
+            c20 = datas.iloc[2,0]
+            c21 = datas.iloc[2,1]
+            self.table.setItem(0,0,QTableWidgetItem(str(c00)))
+            self.table.setItem(0,1,QTableWidgetItem(str(c01)))
+            self.table.setItem(1,0,QTableWidgetItem(str(c10)))
+            self.table.setItem(1,1,QTableWidgetItem(str(c11)))
+            self.table.setItem(2,0,QTableWidgetItem(str(c20)))
+            self.table.setItem(2,1,QTableWidgetItem(str(c21)))
+            excel.to_excel('New Payout.xlsx', index=False)
+
+win = wow()
+win.move(500,10)
+win.show()
+app.exec()
