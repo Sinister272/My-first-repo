@@ -9,7 +9,7 @@ import os
 import time
 from PySide6.QtCore import Qt, QSize, QTimer
 import pandas
-
+#hello app
 app = QApplication()
 
 class wow(QWidget):
