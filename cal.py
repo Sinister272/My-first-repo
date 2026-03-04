@@ -2,33 +2,43 @@ from PySide6.QtWidgets import (QWidget, QApplication, QLabel, QVBoxLayout, QLine
                                QHBoxLayout, QPushButton, 
                                QFormLayout, QMessageBox,
                                QGraphicsView, QGraphicsScene, QGraphicsPixmapItem,
-                               QTableWidget, QTableWidgetItem)
+                               QTableWidget, QTableWidgetItem, QSpacerItem)
 from PySide6.QtGui import QPixmap, QFont
 import random
 import os
 import time
 from PySide6.QtCore import Qt, QSize, QTimer
 import pandas
-#hello app
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.animation import FuncAnimation
+
 app = QApplication()
 
 class wow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Boosters Share")
-        self.setFixedSize(500,800)
+        self.setFixedSize(1000,800)
         self.setWindowIcon(QPixmap('midnight.png'))
         self.setStyleSheet(""" 
                            QWidget{background: black; Color: White}
-                           QLineEdit {background: #014509 ;border-radius: 10px}
+                           QLineEdit {background: #313030 ;border-radius: 10px}
                            QTableWidget {background: rgba(255, 255, 255, 0.423)}
                            QHeaderView::Section {background: black}
         """)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
-        mlayout = QVBoxLayout()
+        mlayout = QHBoxLayout()
+        vlayout1 = QVBoxLayout()
+        vlayout1.addSpacerItem(QSpacerItem(30,30))
+        vlayout2 = QVBoxLayout()
         form = QFormLayout()
+        form.setHorizontalSpacing(20)
         layout0 = QHBoxLayout()
+        layout00 = QHBoxLayout()
         layout1 = QHBoxLayout()
+        layout2 = QHBoxLayout()
         self.input1 = QLineEdit()
         self.input1.setFixedSize(200,20)
         self.input2 = QLineEdit()
@@ -47,10 +57,15 @@ class wow(QWidget):
         minimize_button.setIcon(QPixmap('minimize.png'))
         minimize_button.setIconSize(QSize(30,30))
         minimize_button.setFixedSize(QSize(30,30))
-        b1 = QPushButton('Calculate')
-        b1.setStyleSheet("background: blue; padding: 10px; border-radius: 15px")
+        self.b1 = QPushButton('Calculate')
+        self.b1.setStyleSheet("background: blue; padding: 10px; border-radius: 15px")
+        self.b1.setFixedSize(490,40)
         self.result_label = QLabel('0')
         self.result_label.setFont(QFont('Arial', 25))
+        
+
+        
+        
         self.result_percent = QLabel('%')
         self.result_percent.setFont(QFont('Arial', 25))
         self.clock_scene = QGraphicsScene()
@@ -69,7 +84,7 @@ class wow(QWidget):
         self.clock_scene.addItem(self.clock_hand)
 
         self.pic_label = QLabel()
-        self.pic_label.setFixedSize(500,500)
+        self.pic_label.setFixedSize(480,750)
         self.pic_label.setPixmap(QPixmap('9946a4119.jpg'))
         
         form.addRow("Total Price", self.input1)
@@ -98,10 +113,9 @@ class wow(QWidget):
         while len(datas) < 3:
             datas.loc[len(datas), 'Number'] = float(0)
             datas.loc[len(datas)-1, 'My Cut'] = float(0)
-            if len(datas) == 2:
-                datas.loc[len(datas), 'Number'] = 'Total'
-                datas.loc[len(datas)-1, 'My Cut'] = datas['My Cut'].sum()
-                break
+        if datas.loc[len(datas)-1, 'Number'] != 'Total':
+            datas.loc[len(datas), 'Number'] = 'Total'
+            datas.loc[len(datas)-1, 'My Cut'] = datas['My Cut'].sum()
         datas.to_excel('New Payout.xlsx', index=False)
         data = datas.tail(3)
         c00 = data.iloc[0,0]
@@ -119,17 +133,56 @@ class wow(QWidget):
         
         #end of both
         
-        mlayout.addLayout(layout0)
-        layout0.addWidget(minimize_button, alignment=Qt.AlignmentFlag.AlignRight)
-        layout0.addWidget(exit_button)
-        mlayout.addLayout(form)
-        mlayout.addLayout(layout1)
+        self.excel = pandas.read_excel("New Payout.xlsx")
+        plt.style.use('seaborn-v0_8')
+        self.fig, self.axis = plt.subplots()
+        self.canv = FigureCanvasQTAgg(self.fig)
+        self.fig.set_size_inches(7,4)
+        self.fig.set_facecolor('black')
+        self.axis.grid(color= "#15BCD2", alpha= 0.6)
+        self.axis.set_facecolor('#2f2f2f')
+        plt.xticks(range(0,10,1), color = 'blue')
+        plt.yticks([0],color = 'blue')
+        plt.xlim(0,10)
+        plt.ylim(0,15)
+        self.lines = []
+        self.ri_list = []
+        for i in range(len(self.excel)-1):
+            self.line, = self.axis.plot([],[], marker = '^', markerfacecolor = 'red')
+            self.lines.append(self.line)
+            
+        self.animation = FuncAnimation(fig=self.fig,
+                                  func=self.update_plot,
+                                  frames=50,
+                                  repeat = False)
+        #labelha = ['another shareholder cut', 'your cut', 'Amount given to others']
+        #numbers = np.array([self.result, self.other_booster_cut, self.traded])
+        #self.fig_pie = plt.pie(numbers, labels=labelha)
+        
+        
+        
+        mlayout.addLayout(vlayout1)
+        mlayout.addLayout(vlayout2)
+        vlayout1.addLayout(layout2)
+        vlayout1.addLayout(form)
+        vlayout1.addLayout(layout1)
         layout1.addWidget(self.result_label)
         layout1.addWidget(self.result_percent, alignment=Qt.AlignmentFlag.AlignRight)
-        layout1.addWidget(self.clock_view)
-        mlayout.addWidget(b1)
-        mlayout.addWidget(self.table)
-        mlayout.addWidget(self.pic_label)
+        layout1.addWidget(self.clock_view, alignment=Qt.AlignmentFlag.AlignHorizontal_Mask)
+        vlayout1.addWidget(self.b1,alignment=Qt.AlignmentFlag.AlignTop)
+        vlayout1.addWidget(self.table,alignment=Qt.AlignmentFlag.AlignTop)
+        vlayout1.addWidget(self.canv,alignment=Qt.AlignmentFlag.AlignJustify)
+        vlayout2.addLayout(layout0)
+        vlayout2.addLayout(layout00)
+        layout0.addWidget(minimize_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        layout0.addWidget(exit_button, alignment=Qt.AlignmentFlag.AlignRight)
+        layout00.addWidget(self.pic_label)
+        
+        
+        
+        
+        
+        
         self.setLayout(mlayout)
         
         self.error_box = QMessageBox()
@@ -143,11 +196,11 @@ class wow(QWidget):
         
         minimize_button.clicked.connect(self.Minimize)
         exit_button.clicked.connect(self.Exit)
-        b1.clicked.connect(self.calculate)
-        b1.clicked.connect(self.rotate)
-        b1.clicked.connect(self.change_picture)
-        b1.pressed.connect(self.start_button_timer)
-        b1.released.connect(self.stop_button_timer)
+        self.b1.clicked.connect(self.calculate)
+        self.b1.clicked.connect(self.rotate)
+        self.b1.clicked.connect(self.change_picture)
+        self.b1.pressed.connect(self.start_button_timer)
+        self.b1.released.connect(self.stop_button_timer)
         self.timer2 = QTimer()
         self.timer2.timeout.connect(self.start_excel)
         self.timer_clock.timeout.connect(self.clock_rotate)
@@ -158,6 +211,8 @@ class wow(QWidget):
         self.calculation_error_box.setWindowTitle('Error!')
         self.calculation_error_box.setWindowIcon(QPixmap('Cross.png'))
         self.calculation_error_box.setDetailedText('Without calculation nothing can be added to excel')
+        
+        
         
     def stop_button_timer(self):
         self.timer2.stop()
@@ -181,6 +236,8 @@ class wow(QWidget):
         self.a = 3
         self.result_label.setText('')
         self.result_percent.setText('')
+        self.canv.setParent(None)
+        self.b1.setParent(None)
         self.clock_view.setFixedSize(0,0)
         self.timer = QTimer()
         self.timer.timeout.connect(self.Exiting)
@@ -210,25 +267,26 @@ class wow(QWidget):
             self.price = float(self.price)
             dollar = self.input2.text()
             dollar = float(dollar)
-            traded = self.input3.text()
-            traded = float(traded)
+            self.traded = self.input3.text()
+            self.traded = float(self.traded)
             total_runs = self.input4.text()
             total_runs = float(total_runs)
             lower_runs = self.input5.text()
             lower_runs = float(lower_runs)
             a = self.price * 0.95
-            b = traded / dollar
+            b = self.traded / dollar
             if total_runs == 0:
                 self.result = (a - b)/2
                 self.result = (round((self.result), 3))
                 self.result_percent_in_cal = round((float(self.result)/float(self.price))*100)
                 self.result_label.setText(str(self.result))
+                self.other_booster_cut = a - self.result
             else:
                 self.result = ((a-b)/total_runs)* lower_runs
                 self.result = str(round(self.result,3))
                 self.result_label.setText(self.result)
                 self.result_percent_in_cal = round((float(self.result)/float(self.price))*100)
-                
+                self.other_booster_cut = a - float(self.result)
     def rotate(self):
         self.arrow_degree = 0
         self.rotation = 360 * (float(self.result)/float(self.price)) 
@@ -250,8 +308,9 @@ class wow(QWidget):
             if excel.loc[i, 'Number'] == float(0):
                 excel.loc[i, 'Number'] = i+1
                 excel.loc[i, 'My Cut'] = float(self.result)
+                datas = excel.tail(3)
                 excel.loc[2, 'Number'] = 'Total'
-                excel.loc[2, 'My Cut'] = (excel['My Cut'].sum()) - excel.loc[2,'My Cut']
+                excel.loc[2, 'My Cut'] = excel['My Cut'].sum()
                 excel.to_excel('New Payout.xlsx', index= False)
                 c00 = excel.iloc[0,0]
                 c01 = excel.iloc[0,1]
@@ -265,11 +324,32 @@ class wow(QWidget):
                 self.table.setItem(1,1,QTableWidgetItem(str(c11)))
                 self.table.setItem(2,0,QTableWidgetItem(str(c20)))
                 self.table.setItem(2,1,QTableWidgetItem(str(c21)))
-                break
+                try:
+                    for i in range(3,10,1):
+                       if excel.loc[i, 'Number'] == "Total":
+                          excel.loc[i, 'Number'] = ''
+                          excel.loc[i, 'My Cut'] = ''
+                          excel.to_excel('New Payout.xlsx', index= False)
+                          break
+                except:
+                    excel.to_excel('New Payout.xlsx', index= False)
+                    c00 = excel.iloc[0,0]
+                    c01 = excel.iloc[0,1]
+                    c10 = excel.iloc[1,0]
+                    c11 = excel.iloc[1,1]
+                    c20 = excel.iloc[2,0]
+                    c21 = excel.iloc[2,1]
+                    self.table.setItem(0,0,QTableWidgetItem(str(c00)))
+                    self.table.setItem(0,1,QTableWidgetItem(str(c01)))
+                    self.table.setItem(1,0,QTableWidgetItem(str(c10)))
+                    self.table.setItem(1,1,QTableWidgetItem(str(c11)))
+                    self.table.setItem(2,0,QTableWidgetItem(str(c20)))
+                    self.table.setItem(2,1,QTableWidgetItem(str(c21)))
+                    break
         else:
             excel.loc[new_row-1, 'Number'] = len(excel)
-            excel.loc[new_row-1, 'My Cut'] = self.result
-            total = excel['My Cut'].sum()
+            excel.loc[new_row-1, 'My Cut'] = float(self.result)
+            total = round(excel['My Cut'].sum(),2)
             excel.loc[new_row, 'Number'] = 'Total'
             excel.loc[new_row, 'My Cut'] = total
             datas = excel.tail(3)
@@ -286,6 +366,26 @@ class wow(QWidget):
             self.table.setItem(2,0,QTableWidgetItem(str(c20)))
             self.table.setItem(2,1,QTableWidgetItem(str(c21)))
             excel.to_excel('New Payout.xlsx', index=False)
+            
+    def update_plot(self,frame):
+        for i,line in enumerate(self.lines,1):
+            ri = float(self.excel.iloc[i-1,1]) #type: ignore
+            x = np.full(50,i)
+            y = np.linspace(0,ri,50)
+            line.set_data(x[:frame],y[:frame])
+            if frame == 49:
+                for i,line in enumerate(self.lines):
+                    ri = float(self.excel.iloc[i,1]) #type: ignore
+                    self.ri_list.append(ri)
+                    if len(self.ri_list) == len(self.excel)-1:
+                        self.ri_list.sort()
+                        plt.yticks(self.ri_list)
+                        self.axis.grid(axis='y', color = '#00ff00')
+            
+        return self.lines
+        
+        
+        
 
 win = wow()
 win.move(500,10)

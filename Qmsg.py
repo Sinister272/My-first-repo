@@ -1,41 +1,43 @@
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
-import numpy as np
-import pandas
-
-excel = pandas.read_excel('New Payout.xlsx')
-r1 = float(excel.iloc[0,1])  # type:ignore
-
-x = 1
-y = np.linspace(0,r1,20)
-
-plt.style.use("seaborn-v0_8")
+from PySide6.QtWidgets import QWidget, QApplication, QVBoxLayout,QHBoxLayout, QPushButton
+from PySide6.QtCore import Qt, QRect, QPoint, QSize
 
 
-fig, axis = plt.subplots()
-print(plt.style.available)
+app = QApplication()
 
-axis.grid(color= "#15BCD2", alpha= 0.6)
-axis.set_facecolor('#2f2f2f')
-fig.set_facecolor('black')
-fig.set_size_inches(5,5)
-animated_line, = axis.plot([],[], marker = 'o', markersize = 10, markerfacecolor= 'red')
+class wow(QWidget):
+    def __init__(self):
+        super().__init__()
+        mlay = QHBoxLayout()
+        bexit = QPushButton('Exit')
+        bminimize = QPushButton('Minimize')
+        b1 = QPushButton('1')
+        b2 = QPushButton('2')
+        b3 = QPushButton('3')
+        b4 = QPushButton('4')
+        vlay1 = QVBoxLayout()
+        vlay2 = QVBoxLayout()
+        vlay1.closestAcceptableSize(b3, QSize(0,0))
+        mlay.addLayout(vlay1)
+        mlay.addLayout(vlay2)
+        vlay1.addWidget(bminimize)
+        vlay1.addWidget(b1, alignment=Qt.AlignmentFlag.AlignTop)
+        vlay1.addWidget(b2, alignment=Qt.AlignmentFlag.AlignTop)
+        vlay2.addWidget(bexit)
+        vlay2.addWidget(b3, alignment=Qt.AlignmentFlag.AlignRight)
+        vlay2.addWidget(b4) 
+        
 
-
-plt.xlim(0,10)
-plt.ylim(0,10)
-plt.xticks(range(0,10,1), color = 'blue')
-plt.yticks([r1], color= 'blue')
-
-def update_line(frame):
-    animated_line.set_data(np.ones(1),y[:frame])
-    
-    return animated_line,
-
-animation = FuncAnimation(fig=fig,
-                          func=update_line,
-                          interval=25,
-                          frames=30,
-                          repeat=False)
-
-plt.show()
+        
+        
+        self.setLayout(mlay)
+        
+        
+        
+        
+        
+        
+        
+win = wow()
+win.show()
+app.exec()
+            
