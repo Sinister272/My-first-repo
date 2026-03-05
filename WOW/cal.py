@@ -21,7 +21,7 @@ class wow(QWidget):
         super().__init__()
         self.setWindowTitle("Boosters Share")
         self.setFixedSize(1000,800)
-        self.setWindowIcon(QPixmap('midnight.png'))
+        self.setWindowIcon(QPixmap('WOW/Utils/midnight.png'))
         self.setStyleSheet(""" 
                            QWidget{background: black; Color: White}
                            QLineEdit {background: #313030 ;border-radius: 10px}
@@ -50,11 +50,11 @@ class wow(QWidget):
         self.input5 = QLineEdit()
         self.input5.setFixedSize(200,20)
         exit_button = QPushButton()
-        exit_button.setIcon(QPixmap('Cross.png'))
+        exit_button.setIcon(QPixmap('WOW/Utils/Cross.png'))
         exit_button.setIconSize(QSize(30,30))
         exit_button.setFixedSize(QSize(30,30))
         minimize_button = QPushButton()
-        minimize_button.setIcon(QPixmap('minimize.png'))
+        minimize_button.setIcon(QPixmap('WOW/Utils/minimize.png'))
         minimize_button.setIconSize(QSize(30,30))
         minimize_button.setFixedSize(QSize(30,30))
         self.b1 = QPushButton('Calculate')
@@ -71,9 +71,9 @@ class wow(QWidget):
         self.clock_scene = QGraphicsScene()
         self.clock_view = QGraphicsView(self.clock_scene)
         self.clock_view.setFixedSize(90,90)
-        clock_circle = QGraphicsPixmapItem(QPixmap('Circle.jpg'))
+        clock_circle = QGraphicsPixmapItem(QPixmap('WOW/Utils/Circle.jpg'))
         clock_circle.setScale(0.25)
-        self.clock_hand = QGraphicsPixmapItem(QPixmap('Arrow.png'))
+        self.clock_hand = QGraphicsPixmapItem(QPixmap('WOW/Utils/Arrow.png'))
         self.clock_hand.setTransformOriginPoint(self.clock_hand.boundingRect().width()/2, 0)
         self.clock_hand.setScale(0.02)
         self.clock_hand.setPos(-584,44)
@@ -85,7 +85,7 @@ class wow(QWidget):
 
         self.pic_label = QLabel()
         self.pic_label.setFixedSize(480,750)
-        self.pic_label.setPixmap(QPixmap('9946a4119.jpg'))
+        self.pic_label.setPixmap(QPixmap('WOW/Utils/9946a4119.jpg'))
         
         form.addRow("Total Price", self.input1)
         form.addRow("How Much a $ Cost?", self.input2)
@@ -109,14 +109,14 @@ class wow(QWidget):
         cut_header.setTextAlignment(Qt.AlignmentFlag.AlignLeft)
         self.table.setHorizontalHeaderItem(1,cut_header)
         
-        datas = pandas.read_excel('New Payout.xlsx')
+        datas = pandas.read_excel('WOW/Utils/New Payout.xlsx')
         while len(datas) < 3:
             datas.loc[len(datas), 'Number'] = float(0)
             datas.loc[len(datas)-1, 'My Cut'] = float(0)
         if datas.loc[len(datas)-1, 'Number'] != 'Total':
             datas.loc[len(datas), 'Number'] = 'Total'
             datas.loc[len(datas)-1, 'My Cut'] = datas['My Cut'].sum()
-        datas.to_excel('New Payout.xlsx', index=False)
+        datas.to_excel('WOW/Utils/New Payout.xlsx', index=False)
         data = datas.tail(3)
         c00 = data.iloc[0,0]
         c01 = data.iloc[0,1]
@@ -133,7 +133,7 @@ class wow(QWidget):
         
         #end of both
         
-        self.excel = pandas.read_excel("New Payout.xlsx")
+        self.excel = pandas.read_excel("WOW/Utils/New Payout.xlsx")
         plt.style.use('seaborn-v0_8')
         self.fig, self.axis = plt.subplots()
         self.canv = FigureCanvasQTAgg(self.fig)
@@ -191,7 +191,7 @@ class wow(QWidget):
         self.conf.clicked.connect(self.confused)
         self.error_box.setText('Only numbers are allowed')
         self.error_box.setWindowTitle('Error!')
-        self.error_box.setWindowIcon(QPixmap('Cross.png'))
+        self.error_box.setWindowIcon(QPixmap('WOW/Utils/Cross.png'))
         self.error_box.setDetailedText('Numbers = عدد, tabii i e')
         
         minimize_button.clicked.connect(self.Minimize)
@@ -209,7 +209,7 @@ class wow(QWidget):
         self.calculation_error_box.addButton('ok i understand', QMessageBox.ButtonRole.AcceptRole)
         self.calculation_error_box.setText('You need to calculate something first')
         self.calculation_error_box.setWindowTitle('Error!')
-        self.calculation_error_box.setWindowIcon(QPixmap('Cross.png'))
+        self.calculation_error_box.setWindowIcon(QPixmap('WOW/Utils/Cross.png'))
         self.calculation_error_box.setDetailedText('Without calculation nothing can be added to excel')
         
         
@@ -221,14 +221,14 @@ class wow(QWidget):
         self.timer2.start(3000)
         
     def confused(self):
-        os.startfile(r"C:\Users\Sinister\Desktop\ReadMe.docx")
+        os.startfile(r"C:\Users\Sinister\Desktop\Python\WOW\Utils\ReadMe.docx")
         time.sleep(7)
-        os.startfile(r"C:\Users\Sinister\Desktop\confused-pictures-uqm6qgmj2550uj5n.jpg")
+        os.startfile(r"C:\Users\Sinister\Desktop\Python\WOW\Utils\confused-pictures-uqm6qgmj2550uj5n.jpg")
         
     def change_picture(self):
-        pics = ['9946a4119.jpg', 'WoW-Midnight-Cinematic-preview.png', 
-                'wow-midnight-lorthemar-theron-cinematic-phone-wallpaper-hd-uhdpaper.com-703@5@h.jpg'
-                , 'wp8924264.jpg']
+        pics = ['WOW/Utils/9946a4119.jpg', 'WOW/Utils/WoW-Midnight-Cinematic-preview.png', 
+                'WOW/Utils/wow-midnight-lorthemar-theron-cinematic-phone-wallpaper-hd-uhdpaper.com-703@5@h.jpg'
+                , 'WOW/Utils/wp8924264.jpg']
         y = random.choice(pics)
         self.pic_label.setPixmap(QPixmap(y))
         
@@ -302,7 +302,7 @@ class wow(QWidget):
             
     def start_excel(self):
         self.timer2.stop()
-        excel = pandas.read_excel('New Payout.xlsx')
+        excel = pandas.read_excel('WOW/Utils/New Payout.xlsx')
         new_row = len(excel)
         for i in range(3):
             if excel.loc[i, 'Number'] == float(0):
@@ -311,7 +311,7 @@ class wow(QWidget):
                 datas = excel.tail(3)
                 excel.loc[2, 'Number'] = 'Total'
                 excel.loc[2, 'My Cut'] = excel['My Cut'].sum()
-                excel.to_excel('New Payout.xlsx', index= False)
+                excel.to_excel('WOW/Utils/New Payout.xlsx', index= False)
                 c00 = excel.iloc[0,0]
                 c01 = excel.iloc[0,1]
                 c10 = excel.iloc[1,0]
@@ -329,10 +329,10 @@ class wow(QWidget):
                        if excel.loc[i, 'Number'] == "Total":
                           excel.loc[i, 'Number'] = ''
                           excel.loc[i, 'My Cut'] = ''
-                          excel.to_excel('New Payout.xlsx', index= False)
+                          excel.to_excel('WOW/Utils/New Payout.xlsx', index= False)
                           break
                 except:
-                    excel.to_excel('New Payout.xlsx', index= False)
+                    excel.to_excel('WOW/Utils/New Payout.xlsx', index= False)
                     c00 = excel.iloc[0,0]
                     c01 = excel.iloc[0,1]
                     c10 = excel.iloc[1,0]
@@ -365,7 +365,7 @@ class wow(QWidget):
             self.table.setItem(1,1,QTableWidgetItem(str(c11)))
             self.table.setItem(2,0,QTableWidgetItem(str(c20)))
             self.table.setItem(2,1,QTableWidgetItem(str(c21)))
-            excel.to_excel('New Payout.xlsx', index=False)
+            excel.to_excel('WOW/Utils/New Payout.xlsx', index=False)
             
     def update_plot(self,frame):
         for i,line in enumerate(self.lines,1):
